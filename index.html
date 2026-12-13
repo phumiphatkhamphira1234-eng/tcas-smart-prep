@@ -86,6 +86,23 @@ td,th{padding:12px;border-bottom:1px solid var(--line);text-align:left}
  .card{padding:16px}
  table{font-size:13px}
 }
+.auth-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field input,.field select{
+  width:100%;padding:12px;border:1px solid var(--line);
+  border-radius:10px;font:inherit;background:white;color:var(--text)
+}
+.small-btn{padding:9px 12px;font-size:13px}
+.notice{
+  padding:12px 14px;border-radius:12px;
+  background:#edf1ff;color:#3452ce;margin:12px 0;line-height:1.6
+}
+.notice.error{background:#fff0f0;color:#b42323}
+.notice.success{background:#eaf8f2;color:#137653}
+.account-row{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap
+}
 </style>
 </head>
 <body>
@@ -126,25 +143,99 @@ td,th{padding:12px;border-bottom:1px solid var(--line);text-align:left}
     </div>
   </div>
 
+  <div class="grid">
+    <div class="card" style="grid-column:1/-1">
+      <div class="account-row">
+        <div>
+          <h2 style="margin:0">👤 บัญชีผู้ใช้งาน</h2>
+          <p class="muted" id="authStatus">
+            ยังไม่ได้เข้าสู่ระบบ — สามารถทดลองฝึกและบันทึกในอุปกรณ์นี้ได้
+          </p>
+        </div>
+        <button class="secondary small-btn hidden" id="logoutBtn" onclick="signOut()">
+          ออกจากระบบ
+        </button>
+      </div>
+
+      <div id="authPanel">
+        <div class="auth-grid">
+          <label class="field">อีเมล
+            <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com">
+          </label>
+          <label class="field">รหัสผ่าน
+            <input id="authPassword" type="password" autocomplete="current-password" placeholder="อย่างน้อย 6 ตัวอักษร">
+          </label>
+        </div>
+        <div class="topline">
+          <div>
+            <button onclick="signUp()">สมัครสมาชิก</button>
+            <button class="secondary" onclick="signIn()">เข้าสู่ระบบ</button>
+            <button class="secondary" onclick="resetPassword()">ลืมรหัสผ่าน</button>
+          </div>
+        </div>
+        <div id="authMessage" aria-live="polite"></div>
+      </div>
+
+      <div id="profilePanel" class="hidden">
+        <div class="auth-grid">
+          <label class="field">ชื่อที่ใช้แสดง
+            <input id="displayName" maxlength="40" placeholder="ชื่อเล่นหรือชื่อสำหรับแสดง">
+          </label>
+          <label class="field">ระดับชั้น
+            <select id="studentGrade">
+              <option value="">เลือกระดับชั้น</option>
+              <option value="ม.4">ม.4</option>
+              <option value="ม.5">ม.5</option>
+              <option value="ม.6">ม.6</option>
+            </select>
+          </label>
+          <label class="field">โรงเรียน (ไม่บังคับ)
+            <input id="studentSchool" maxlength="100" placeholder="ระบุหรือเว้นว่างได้">
+          </label>
+        </div>
+        <button onclick="saveProfile()">บันทึกโปรไฟล์</button>
+        <div id="profileMessage" aria-live="polite"></div>
+        <p class="muted" style="font-size:12px">
+          ข้อมูลโปรไฟล์จะไม่ถูกเผยแพร่เป็นสาธารณะ
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚙️ ตั้งค่าการฝึก</h2>
+    <label class="field" style="max-width:320px">ระดับความยาก
+      <select id="difficulty">
+        <option value="all">ผสมทุกระดับ</option>
+        <option value="easy">ง่าย</option>
+        <option value="medium">ปานกลาง</option>
+        <option value="hard">ยาก</option>
+      </select>
+    </label>
+    <p class="muted" style="font-size:12px">
+      ข้อสอบตัวอย่าง 10 ข้อต่อวิชา ระบบจะคัดเลือกตามระดับที่กำหนด
+    </p>
+  </div>
+
   <h2>เลือกวิชาที่ต้องการฝึก</h2>
   <div class="grid">
     <div class="card subject" onclick="startQuiz('physics')">
       <div class="emoji">⚛️</div>
       <h3>ฟิสิกส์</h3>
       <p class="muted">กลศาสตร์ ไฟฟ้า คลื่น และพลังงาน</p>
-      <button>เริ่มฝึก 10 ข้อ</button>
+      <button>เริ่มฝึก</button>
     </div>
     <div class="card subject" onclick="startQuiz('chemistry')">
       <div class="emoji">🧪</div>
       <h3>เคมี</h3>
       <p class="muted">อะตอม พันธะเคมี ปริมาณสาร และกรดเบส</p>
-      <button>เริ่มฝึก 10 ข้อ</button>
+      <button>เริ่มฝึก</button>
     </div>
     <div class="card subject" onclick="startQuiz('biology')">
       <div class="emoji">🧬</div>
       <h3>ชีววิทยา</h3>
       <p class="muted">เซลล์ พันธุศาสตร์ ระบบร่างกาย และนิเวศวิทยา</p>
-      <button>เริ่มฝึก 10 ข้อ</button>
+      <button>เริ่มฝึก</button>
     </div>
   </div>
 
@@ -156,7 +247,8 @@ td,th{padding:12px;border-bottom:1px solid var(--line);text-align:left}
   </div>
 
   <p class="muted" style="font-size:12px">
-    หมายเหตุ: ข้อสอบเป็นตัวอย่างที่จัดทำขึ้นเพื่อฝึกทบทวน ไม่ใช่ข้อสอบจริงหรือข้อสอบทางการของ TCAS
+    หมายเหตุ: ข้อสอบเป็นตัวอย่างที่จัดทำขึ้นเพื่อฝึกทบทวน
+    ไม่ใช่ข้อสอบจริงหรือข้อสอบทางการของ TCAS
   </p>
 </section>
 
@@ -165,6 +257,7 @@ td,th{padding:12px;border-bottom:1px solid var(--line);text-align:left}
     <div class="topline">
       <div>
         <span class="badge" id="subjectName"></span>
+        <span class="badge" id="difficultyLabel">ผสมทุกระดับ</span>
         <h2 id="questionNumber">ข้อ 1 / 10</h2>
       </div>
       <button class="secondary" onclick="showHome()">ออกจากแบบฝึก</button>
@@ -196,6 +289,7 @@ td,th{padding:12px;border-bottom:1px solid var(--line);text-align:left}
 
 <footer>TCAS SMART PREP © 2026 | Learn • Practice • Improve</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const questionBank = {
 physics:[
@@ -248,14 +342,19 @@ let index=0;
 let selected=null;
 let score=0;
 let answered=false;
+let currentDifficulty="all";
+let currentUser=null;
+let supabaseClient=null;
 
 function getHistory(){
  try{return JSON.parse(localStorage.getItem("tcasHistory")||"[]")}
  catch(e){return []}
 }
+
 function saveHistory(data){
- localStorage.setItem("tcasHistory",JSON.stringify(data.slice(-100)));
+ localStorage.setItem("tcasHistory",JSON.stringify(data.slice(-500)));
 }
+
 function updateDashboard(){
  const h=getHistory();
  document.getElementById("totalAttempts").textContent=h.length;
@@ -263,95 +362,439 @@ function updateDashboard(){
  document.getElementById("averageScore").textContent=avg+"%";
  document.getElementById("level").textContent=
  avg>=80?"เก่งมาก":avg>=60?"กำลังพัฒนา":"เริ่มต้น";
+
  if(!h.length){
   document.getElementById("history").innerHTML='<p class="muted">ยังไม่มีประวัติการฝึก</p>';
   return;
  }
+
  document.getElementById("history").innerHTML=
  '<table><thead><tr><th>วิชา</th><th>คะแนน</th><th>วันที่</th></tr></thead><tbody>'+
  h.slice().reverse().map(x=>
- `<tr><td>${names[x.subject]}</td><td>${x.score}/10 (${x.percent}%)</td><td>${x.date}</td></tr>`
+ `<tr><td>${names[x.subject]}</td><td>${x.score}/${x.total || 10} (${x.percent}%)</td><td>${x.date}</td></tr>`
  ).join("")+'</tbody></table>';
 }
+
 function showSection(id){
  ["home","quiz","result"].forEach(x=>
  document.getElementById(x).classList.toggle("hidden",x!==id)
  );
 }
+
 function showHome(){
  updateDashboard();
  showSection("home");
 }
+
+// ระดับความยากตัวอย่าง กำหนดเป็นรายข้อและปรับแก้ได้ภายหลัง
+const difficultyMap={
+ physics:["medium","easy","easy","medium","easy","easy","medium","easy","hard","hard"],
+ chemistry:["easy","easy","medium","easy","easy","medium","medium","easy","hard","medium"],
+ biology:["medium","easy","medium","easy","easy","medium","easy","medium","medium","hard"]
+};
+
 function startQuiz(subject){
  currentSubject=subject;
- questions=questionBank[subject];
- index=0;score=0;
+ currentDifficulty=document.getElementById("difficulty").value;
+
+ const selectedQuestions=questionBank[subject].filter((q,i)=>
+   currentDifficulty==="all" || difficultyMap[subject][i]===currentDifficulty
+ );
+
+ questions=selectedQuestions;
+
+ if(!questions.length){
+  alert("ยังไม่มีข้อสอบในระดับนี้");
+  return;
+ }
+
+ const labels={
+  all:"ผสมทุกระดับ",
+  easy:"ง่าย",
+  medium:"ปานกลาง",
+  hard:"ยาก"
+ };
+
+ document.getElementById("difficultyLabel").textContent=labels[currentDifficulty];
+ index=0;
+ score=0;
  showSection("quiz");
  renderQuestion();
 }
+
 function renderQuestion(){
- selected=null;answered=false;
+ selected=null;
+ answered=false;
+
  const q=questions[index];
+
  document.getElementById("subjectName").textContent=names[currentSubject];
- document.getElementById("questionNumber").textContent=`ข้อ ${index+1} / 10`;
- document.getElementById("progressBar").style.width=((index)/10*100)+"%";
+ document.getElementById("questionNumber").textContent=`ข้อ ${index+1} / ${questions.length}`;
+ document.getElementById("progressBar").style.width=((index)/questions.length*100)+"%";
  document.getElementById("questionText").textContent=q[0];
+
  document.getElementById("options").innerHTML=q[1].map((v,i)=>
  `<button class="option" data-index="${i}" onclick="chooseOption(${i})">${"กขคง"[i]}. ${v}</button>`
  ).join("");
+
  document.getElementById("explanation").classList.add("hidden");
  document.getElementById("feedback").textContent="";
  document.getElementById("submitBtn").classList.remove("hidden");
  document.getElementById("submitBtn").disabled=true;
  document.getElementById("nextBtn").classList.add("hidden");
 }
+
 function chooseOption(i){
  if(answered)return;
+
  selected=i;
+
  document.querySelectorAll(".option").forEach((b,j)=>
  b.classList.toggle("selected",i===j)
  );
+
  document.getElementById("submitBtn").disabled=false;
 }
+
 function submitAnswer(){
  if(selected===null||answered)return;
+
  answered=true;
  const q=questions[index];
  const correct=selected===q[2];
+
  if(correct)score++;
+
  document.querySelectorAll(".option").forEach((b,j)=>{
   if(j===q[2])b.classList.add("correct");
   else if(j===selected)b.classList.add("wrong");
  });
+
  document.getElementById("feedback").textContent=correct?"✓ ตอบถูกต้อง":"✗ ยังไม่ถูกต้อง";
  document.getElementById("feedback").style.color=correct?"#15966b":"#dc5353";
+
  document.getElementById("explanation").innerHTML=
  `<b>เฉลย: ${"กขคง"[q[2]]}. ${q[1][q[2]]}</b><br>${q[3]}`;
+
  document.getElementById("explanation").classList.remove("hidden");
  document.getElementById("submitBtn").classList.add("hidden");
  document.getElementById("nextBtn").classList.remove("hidden");
- document.getElementById("nextBtn").textContent=index===9?"ดูผลคะแนน":"ข้อต่อไป →";
+ document.getElementById("nextBtn").textContent=
+ index===questions.length-1?"ดูผลคะแนน":"ข้อต่อไป →";
 }
+
 function nextQuestion(){
- if(index<9){index++;renderQuestion()}
- else finishQuiz();
+ if(index<questions.length-1){
+  index++;
+  renderQuestion();
+ }else{
+  finishQuiz();
+ }
 }
+
 function finishQuiz(){
- const percent=score*10;
+ const total=questions.length;
+ const percent=Math.round(score/total*100);
  const h=getHistory();
+
  h.push({
   subject:currentSubject,
-  score,percent,
-  date:new Date().toLocaleDateString("th-TH")
+  score,
+  total,
+  percent,
+  difficulty:currentDifficulty,
+  date:new Date().toLocaleDateString("th-TH"),
+  createdAt:new Date().toISOString()
  });
+
  saveHistory(h);
- document.getElementById("finalScore").textContent=score+"/10";
+
+ if(currentUser){
+  savePracticeToCloud({
+   subject:currentSubject,
+   score,
+   total,
+   percent,
+   difficulty:currentDifficulty
+  });
+ }
+
+ document.getElementById("finalScore").textContent=score+"/"+total;
+
  document.getElementById("resultMessage").textContent=
- percent>=80?"ยอดเยี่ยม! ทำได้ดีมาก":percent>=60?"ทำได้ดี พัฒนาต่อได้อีก":"ลองทบทวนเนื้อหาแล้วฝึกอีกครั้ง";
+ percent>=80?"ยอดเยี่ยม! ทำได้ดีมาก":
+ percent>=60?"ทำได้ดี พัฒนาต่อได้อีก":
+ "ลองทบทวนเนื้อหาแล้วฝึกอีกครั้ง";
+
  document.getElementById("resultDetail").textContent=
- `ตอบถูก ${score} ข้อ จาก 10 ข้อ คิดเป็น ${percent}%`;
+ `ตอบถูก ${score} ข้อ จาก ${total} ข้อ คิดเป็น ${percent}%`;
+
  showSection("result");
 }
+
+// ================= SUPABASE =================
+// ใช้ Publishable key ได้ในฝั่งหน้าเว็บเมื่อเปิด RLS และตั้ง policy
+// ห้ามนำ service_role key มาใส่ในไฟล์ HTML
+
+const SUPABASE_URL="https://iuwkebzrxobmqhhjdbxe.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_nX5-H643AG4ofjo0DajJPg_o3oBhAid";
+
+function setMessage(id,message,type="notice"){
+ const el=document.getElementById(id);
+ if(!el)return;
+
+ el.className=message
+  ? `notice ${type==="error"?"error":type==="success"?"success":""}`
+  : "";
+
+ el.textContent=message;
+}
+
+function getSupabase(){
+ if(!window.supabase||!window.supabase.createClient)return null;
+
+ if(!supabaseClient){
+  supabaseClient=window.supabase.createClient(
+   SUPABASE_URL,
+   SUPABASE_PUBLISHABLE_KEY
+  );
+ }
+
+ return supabaseClient;
+}
+
+async function signUp(){
+ const client=getSupabase();
+
+ if(!client){
+  setMessage("authMessage","โหลด Supabase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า","error");
+  return;
+ }
+
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+
+ if(!email||password.length<6){
+  setMessage("authMessage","กรุณากรอกอีเมลและรหัสผ่านอย่างน้อย 6 ตัวอักษร","error");
+  return;
+ }
+
+ const {error}=await client.auth.signUp({email,password});
+
+ if(error){
+  setMessage("authMessage",error.message,"error");
+  return;
+ }
+
+ setMessage("authMessage","สมัครสมาชิกแล้ว หากระบบส่งอีเมลยืนยัน กรุณายืนยันก่อนเข้าสู่ระบบ","success");
+}
+
+async function signIn(){
+ const client=getSupabase();
+
+ if(!client){
+  setMessage("authMessage","โหลด Supabase ไม่สำเร็จ กรุณารีเฟรชหน้า","error");
+  return;
+ }
+
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+
+ const {data,error}=await client.auth.signInWithPassword({email,password});
+
+ if(error){
+  setMessage("authMessage",error.message,"error");
+  return;
+ }
+
+ currentUser=data.user;
+ await onUserChanged(currentUser);
+ setMessage("authMessage","เข้าสู่ระบบสำเร็จ","success");
+}
+
+async function signOut(){
+ const client=getSupabase();
+
+ if(client)await client.auth.signOut();
+
+ currentUser=null;
+
+ document.getElementById("authPanel").classList.remove("hidden");
+ document.getElementById("profilePanel").classList.add("hidden");
+ document.getElementById("logoutBtn").classList.add("hidden");
+
+ document.getElementById("authStatus").textContent=
+ "ยังไม่ได้เข้าสู่ระบบ — ประวัติใหม่จะบันทึกในอุปกรณ์นี้";
+
+ setMessage("authMessage","ออกจากระบบแล้ว","success");
+ updateDashboard();
+}
+
+async function resetPassword(){
+ const client=getSupabase();
+ const email=document.getElementById("authEmail").value.trim();
+
+ if(!client||!email){
+  setMessage("authMessage","กรุณากรอกอีเมลก่อนกดลืมรหัสผ่าน","error");
+  return;
+ }
+
+ const {error}=await client.auth.resetPasswordForEmail(email,{
+  redirectTo:location.origin
+ });
+
+ setMessage(
+  "authMessage",
+  error?error.message:"ส่งคำขอรีเซ็ตรหัสผ่านแล้ว กรุณาตรวจสอบอีเมล",
+  error?"error":"success"
+ );
+}
+
+async function onUserChanged(user){
+ currentUser=user||null;
+
+ const authPanel=document.getElementById("authPanel");
+ const profilePanel=document.getElementById("profilePanel");
+ const logoutBtn=document.getElementById("logoutBtn");
+
+ if(user){
+  authPanel.classList.add("hidden");
+  profilePanel.classList.remove("hidden");
+  logoutBtn.classList.remove("hidden");
+
+  document.getElementById("authStatus").textContent=
+  `เข้าสู่ระบบแล้ว: ${user.email}`;
+
+  await loadProfile();
+  await loadCloudHistory();
+
+ }else{
+  authPanel.classList.remove("hidden");
+  profilePanel.classList.add("hidden");
+  logoutBtn.classList.add("hidden");
+
+  document.getElementById("authStatus").textContent=
+  "ยังไม่ได้เข้าสู่ระบบ — ประวัติใหม่จะบันทึกในอุปกรณ์นี้";
+
+  updateDashboard();
+ }
+}
+
+async function loadProfile(){
+ const client=getSupabase();
+ if(!client||!currentUser)return;
+
+ const {data,error}=await client
+  .from("profiles")
+  .select("display_name,grade,school")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  setMessage("profileMessage","อ่านโปรไฟล์ไม่สำเร็จ: "+error.message,"error");
+  return;
+ }
+
+ if(data){
+  document.getElementById("displayName").value=data.display_name||"";
+  document.getElementById("studentGrade").value=data.grade||"";
+  document.getElementById("studentSchool").value=data.school||"";
+ }
+}
+
+async function saveProfile(){
+ const client=getSupabase();
+ if(!client||!currentUser)return;
+
+ const payload={
+  id:currentUser.id,
+  display_name:document.getElementById("displayName").value.trim(),
+  grade:document.getElementById("studentGrade").value,
+  school:document.getElementById("studentSchool").value.trim(),
+  updated_at:new Date().toISOString()
+ };
+
+ const {error}=await client
+  .from("profiles")
+  .upsert(payload,{onConflict:"id"});
+
+ setMessage(
+  "profileMessage",
+  error?"บันทึกไม่สำเร็จ: "+error.message:"บันทึกโปรไฟล์แล้ว",
+  error?"error":"success"
+ );
+}
+
+async function savePracticeToCloud(item){
+ const client=getSupabase();
+ if(!client||!currentUser)return;
+
+ const {error}=await client.from("practice_sessions").insert({
+  user_id:currentUser.id,
+  subject:item.subject,
+  score:item.score,
+  total:item.total,
+  percent:item.percent,
+  difficulty:item.difficulty
+ });
+
+ if(error){
+  console.error("Cloud history save failed:",error.message);
+ }
+}
+
+async function loadCloudHistory(){
+ const client=getSupabase();
+ if(!client||!currentUser)return;
+
+ const since=new Date();
+ since.setDate(since.getDate()-90);
+
+ const {data,error}=await client
+  .from("practice_sessions")
+  .select("subject,score,total,percent,difficulty,created_at")
+  .eq("user_id",currentUser.id)
+  .gte("created_at",since.toISOString())
+  .order("created_at",{ascending:true})
+  .limit(500);
+
+ if(error){
+  console.warn("Cloud history unavailable:",error.message);
+  updateDashboard();
+  return;
+ }
+
+ const cloud=(data||[]).map(x=>({
+  subject:x.subject,
+  score:x.score,
+  total:x.total,
+  percent:x.percent,
+  difficulty:x.difficulty,
+  date:new Date(x.created_at).toLocaleDateString("th-TH"),
+  createdAt:x.created_at
+ }));
+
+ saveHistory(cloud);
+ updateDashboard();
+}
+
+// เริ่มต้นเชื่อมต่อ Supabase และตรวจสอบ session
+(async function initSupabaseAuth(){
+ const client=getSupabase();
+
+ if(!client){
+  setMessage("authMessage","ไม่สามารถโหลด Supabase ได้ กรุณาตรวจสอบอินเทอร์เน็ต","error");
+  return;
+ }
+
+ const {data:{session}}=await client.auth.getSession();
+ await onUserChanged(session?.user||null);
+
+ client.auth.onAuthStateChange((_event,session)=>{
+  Promise.resolve().then(()=>onUserChanged(session?.user||null));
+ });
+})();
+
 updateDashboard();
 </script>
 </body>
