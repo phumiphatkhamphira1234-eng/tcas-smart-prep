@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TCAS SMART PREP | AI Exam Coach</title>
+<style>
+:root {
+  --bg:#f4f7fc; --card:#fff; --text:#17243a;
+  --muted:#718096; --primary:#4263eb; --line:#e7ebf3;
+  --green:#15966b; --red:#dc5353;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+header{
+  background:linear-gradient(120deg,#172b65,#4263eb);
+  color:white;padding:30px 20px;
+}
+.container{max-width:1050px;margin:auto;padding:20px}
+nav{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;flex-wrap:wrap;
+}
+.logo{font-size:20px;font-weight:800}
+.hero{padding:35px 0 15px}
+.hero h1{font-size:clamp(28px,5vw,42px);margin:0 0 10px}
+.hero p{color:#e0e7ff;margin:0}
+button{
+  border:0;border-radius:12px;padding:12px 18px;
+  background:var(--primary);color:white;
+  font-size:15px;font-weight:700;cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#edf1ff;color:#3452ce}
+button.light{background:white;color:#3452ce}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:16px;margin:20px 0;
+}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:20px;
+  box-shadow:0 5px 20px #1b315008;
+}
+.subject{cursor:pointer;transition:.2s}
+.subject:hover{transform:translateY(-3px);border-color:var(--primary)}
+.subject .emoji{font-size:34px}
+.subject h3{margin:10px 0 5px}
+.muted{color:var(--muted)}
+.stat{font-size:29px;font-weight:800;margin:8px 0}
+.hidden{display:none!important}
+.topline{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;flex-wrap:wrap;
+}
+.progress{
+  height:9px;background:#e8edf6;border-radius:20px;overflow:hidden;
+  margin:15px 0;
+}
+.progress div{height:100%;background:var(--primary);width:0%}
+.option{
+  display:block;width:100%;text-align:left;margin:10px 0;
+  background:#f6f8fc;color:var(--text);
+  border:1px solid var(--line);
+}
+.option.selected{border:2px solid var(--primary);background:#edf1ff}
+.option.correct{border:2px solid var(--green);background:#eaf8f2}
+.option.wrong{border:2px solid var(--red);background:#fff0f0}
+.explanation{
+  background:#f1f5ff;border-radius:14px;padding:15px;
+  margin:15px 0;line-height:1.7;
+}
+.badge{
+  display:inline-block;background:#edf1ff;color:#3452ce;
+  padding:5px 10px;border-radius:20px;font-size:12px;
+}
+footer{text-align:center;color:var(--muted);padding:30px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;border-bottom:1px solid var(--line);text-align:left}
+@media(max-width:600px){
+ .container{padding:14px}
+ .card{padding:16px}
+ table{font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <nav>
+      <div class="logo">🎓 TCAS SMART PREP</div>
+      <button class="light" onclick="showHome()">หน้าหลัก</button>
+    </nav>
+    <div class="hero">
+      <h1>AI Exam Coach</h1>
+      <p>เตรียมสอบ TCAS อย่างเป็นระบบ ฝึกคิด วิเคราะห์ และพัฒนาคะแนน</p>
+      <br>
+      <span class="badge">สำหรับนักเรียน ม.4 – ม.6</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+<section id="home">
+  <div class="grid">
+    <div class="card">
+      <div class="muted">จำนวนครั้งที่ฝึก</div>
+      <div class="stat" id="totalAttempts">0</div>
+      <div class="muted">ครั้ง</div>
+    </div>
+    <div class="card">
+      <div class="muted">คะแนนเฉลี่ย</div>
+      <div class="stat" id="averageScore">0%</div>
+      <div class="muted">จากการฝึกทั้งหมด</div>
+    </div>
+    <div class="card">
+      <div class="muted">ระดับปัจจุบัน</div>
+      <div class="stat" id="level">เริ่มต้น</div>
+      <div class="muted">ปรับตามคะแนนเฉลี่ย</div>
+    </div>
+  </div>
+
+  <h2>เลือกวิชาที่ต้องการฝึก</h2>
+  <div class="grid">
+    <div class="card subject" onclick="startQuiz('physics')">
+      <div class="emoji">⚛️</div>
+      <h3>ฟิสิกส์</h3>
+      <p class="muted">กลศาสตร์ ไฟฟ้า คลื่น และพลังงาน</p>
+      <button>เริ่มฝึก 10 ข้อ</button>
+    </div>
+    <div class="card subject" onclick="startQuiz('chemistry')">
+      <div class="emoji">🧪</div>
+      <h3>เคมี</h3>
+      <p class="muted">อะตอม พันธะเคมี ปริมาณสาร และกรดเบส</p>
+      <button>เริ่มฝึก 10 ข้อ</button>
+    </div>
+    <div class="card subject" onclick="startQuiz('biology')">
+      <div class="emoji">🧬</div>
+      <h3>ชีววิทยา</h3>
+      <p class="muted">เซลล์ พันธุศาสตร์ ระบบร่างกาย และนิเวศวิทยา</p>
+      <button>เริ่มฝึก 10 ข้อ</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📊 ประวัติการฝึก</h2>
+    <div id="history">
+      <p class="muted">ยังไม่มีประวัติการฝึก</p>
+    </div>
+  </div>
+
+  <p class="muted" style="font-size:12px">
+    หมายเหตุ: ข้อสอบเป็นตัวอย่างที่จัดทำขึ้นเพื่อฝึกทบทวน ไม่ใช่ข้อสอบจริงหรือข้อสอบทางการของ TCAS
+  </p>
+</section>
+
+<section id="quiz" class="hidden">
+  <div class="card">
+    <div class="topline">
+      <div>
+        <span class="badge" id="subjectName"></span>
+        <h2 id="questionNumber">ข้อ 1 / 10</h2>
+      </div>
+      <button class="secondary" onclick="showHome()">ออกจากแบบฝึก</button>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <h3 id="questionText"></h3>
+    <div id="options"></div>
+    <div id="explanation" class="explanation hidden"></div>
+    <div class="topline">
+      <span class="muted" id="feedback"></span>
+      <button id="submitBtn" onclick="submitAnswer()">ตรวจคำตอบ</button>
+      <button id="nextBtn" class="hidden" onclick="nextQuestion()">ข้อต่อไป →</button>
+    </div>
+  </div>
+</section>
+
+<section id="result" class="hidden">
+  <div class="card" style="text-align:center">
+    <div style="font-size:48px">🏆</div>
+    <h2>สรุปผลการฝึก</h2>
+    <div class="stat" id="finalScore">0/10</div>
+    <h3 id="resultMessage"></h3>
+    <p class="muted" id="resultDetail"></p>
+    <button onclick="showHome()">กลับหน้าหลัก</button>
+  </div>
+</section>
+
+</main>
+
+<footer>TCAS SMART PREP © 2026 | Learn • Practice • Improve</footer>
+
+<script>
+const questionBank = {
+physics:[
+["วัตถุมวล 2 kg ถูกแรง 10 N กระทำบนพื้นไร้แรงเสียดทาน ความเร่งมีค่าเท่าใด?",["2 m/s²","5 m/s²","10 m/s²","20 m/s²"],1,"ใช้กฎข้อที่สองของนิวตัน F = ma ดังนั้น a = F/m = 10/2 = 5 m/s²"],
+["หน่วย SI ของกำลังคือข้อใด?",["จูล","นิวตัน","วัตต์","พาสคัล"],2,"กำลังคืออัตราการทำงานต่อเวลา มีหน่วยเป็นวัตต์ (W)"],
+["วัตถุเคลื่อนที่ด้วยความเร็วคงที่ แรงลัพธ์มีค่าเท่าใด?",["ศูนย์","มากที่สุด","เท่ากับน้ำหนัก","เพิ่มขึ้นเรื่อย ๆ"],0,"ตามกฎข้อที่หนึ่งของนิวตัน เมื่อความเร็วคงที่ ความเร่งเป็นศูนย์ แรงลัพธ์จึงเป็นศูนย์"],
+["พลังงานจลน์ขึ้นอยู่กับปริมาณใด?",["มวลและความเร็ว","แรงและเวลา","ความสูงเท่านั้น","อุณหภูมิเท่านั้น"],0,"พลังงานจลน์ Ek = 1/2 mv² จึงขึ้นอยู่กับมวลและกำลังสองของความเร็ว"],
+["คลื่นเสียงเดินทางผ่านสิ่งใดไม่ได้?",["อากาศ","น้ำ","เหล็ก","สุญญากาศ"],3,"เสียงเป็นคลื่นกล ต้องอาศัยตัวกลางในการส่งผ่านพลังงาน"],
+["ความถี่มีหน่วยเป็นอะไร?",["เมตร","เฮิรตซ์","วินาที","นิวตัน"],1,"ความถี่มีหน่วยเป็นเฮิรตซ์ (Hz) หรือจำนวนรอบต่อวินาที"],
+["วงจรไฟฟ้ามี V = 12 V และ R = 4 Ω กระแสไฟฟ้าเท่าใด?",["2 A","3 A","4 A","6 A"],1,"กฎของโอห์ม I = V/R = 12/4 = 3 A"],
+["แรงโน้มถ่วงของโลกมีทิศทางอย่างไร?",["ออกจากโลก","เข้าสู่ศูนย์กลางโลก","แนวราบเสมอ","เปลี่ยนตามความเร็ว"],1,"แรงโน้มถ่วงใกล้ผิวโลกมีทิศเข้าสู่ศูนย์กลางโลก"],
+["ถ้าเพิ่มระยะห่างระหว่างประจุเป็น 2 เท่า แรงไฟฟ้าจะเป็นอย่างไร?",["เพิ่ม 2 เท่า","เพิ่ม 4 เท่า","เหลือ 1/2","เหลือ 1/4"],3,"กฎคูลอมบ์ระบุว่าแรงแปรผกผันกับกำลังสองของระยะห่าง"],
+["วัตถุตกอย่างอิสระโดยไม่คิดแรงต้านอากาศ มีความเร่งเท่าใดใกล้ผิวโลก?",["ประมาณ 9.8 m/s²","ศูนย์","ประมาณ 98 m/s²","ขึ้นกับมวล"],0,"วัตถุมีความเร่งโน้มถ่วง g ประมาณ 9.8 m/s² โดยไม่ขึ้นกับมวล"]
+],
+chemistry:[
+["อนุภาคใดมีประจุเป็นบวก?",["อิเล็กตรอน","โปรตอน","นิวตรอน","โมเลกุล"],1,"โปรตอนมีประจุบวก อิเล็กตรอนมีประจุลบ และนิวตรอนไม่มีประจุ"],
+["เลขอะตอมหมายถึงจำนวนใด?",["นิวตรอน","โปรตอน","โปรตอนรวมอิเล็กตรอน","นิวคลีออน"],1,"เลขอะตอมเท่ากับจำนวนโปรตอนในนิวเคลียส"],
+["พันธะไอออนิกเกิดจากอะไร?",["การใช้อิเล็กตรอนร่วมกัน","การถ่ายโอนอิเล็กตรอน","แรงโน้มถ่วง","การแบ่งปันโปรตอน"],1,"พันธะไอออนิกเกิดจากแรงดึงดูดระหว่างไอออนบวกและไอออนลบ"],
+["สารละลายที่มี pH = 3 มีสมบัติอย่างไร?",["เป็นกรด","เป็นเบส","เป็นกลาง","ไม่มีไอออน"],0,"ค่า pH ต่ำกว่า 7 แสดงว่าสารละลายมีสมบัติเป็นกรด"],
+["น้ำมีสูตรโมเลกุลใด?",["CO₂","H₂O","O₂","NaCl"],1,"น้ำประกอบด้วยไฮโดรเจน 2 อะตอมและออกซิเจน 1 อะตอม"],
+["ก๊าซมีตระกูลอยู่ในหมู่ใดของตารางธาตุ?",["หมู่ 1","หมู่ 2","หมู่ 17","หมู่ 18"],3,"ก๊าซมีตระกูลอยู่หมู่ 18 มีความเสถียรสูง"],
+["ปฏิกิริยาออกซิเดชันหมายถึงอะไร?",["รับอิเล็กตรอน","เสียอิเล็กตรอน","รับโปรตอนเท่านั้น","ไม่มีการเปลี่ยนแปลง"],1,"ออกซิเดชันคือการสูญเสียอิเล็กตรอน ส่วนรีดักชันคือการรับอิเล็กตรอน"],
+["สารใดเป็นเบสตามแนวคิดอาร์เรเนียส?",["HCl","NaOH","CO₂","H₂SO₄"],1,"NaOH แตกตัวในน้ำให้ไฮดรอกไซด์ไอออน OH⁻"],
+["หนึ่งโมลมีจำนวนอนุภาคประมาณเท่าใด?",["6.02 × 10²³","3.00 × 10⁸","9.81","1.60 × 10⁻¹⁹"],0,"หนึ่งโมลมีอนุภาคเท่ากับค่าคงที่อาโวกาโดรประมาณ 6.02 × 10²³"],
+["ตัวเร่งปฏิกิริยามีผลอย่างไร?",["เพิ่มพลังงานกระตุ้น","ลดพลังงานกระตุ้น","เพิ่มมวลสารตั้งต้น","ทำให้สมดุลหายไป"],1,"ตัวเร่งปฏิกิริยาช่วยให้ปฏิกิริยาเกิดได้เร็วขึ้นโดยลดพลังงานกระตุ้น"]
+],
+biology:[
+["ออร์แกเนลล์ใดทำหน้าที่สร้างพลังงาน ATP เป็นหลัก?",["ไรโบโซม","ไมโทคอนเดรีย","กอลจิบอดี","นิวเคลียส"],1,"ไมโทคอนเดรียเป็นบริเวณสำคัญของกระบวนการหายใจระดับเซลล์"],
+["หน่วยพื้นฐานของสิ่งมีชีวิตคืออะไร?",["อวัยวะ","เนื้อเยื่อ","เซลล์","ระบบอวัยวะ"],2,"เซลล์เป็นหน่วยโครงสร้างและหน้าที่พื้นฐานของสิ่งมีชีวิต"],
+["DNA มีน้ำตาลชนิดใดเป็นองค์ประกอบ?",["ไรโบส","ดีออกซีไรโบส","กลูโคส","ฟรักโทส"],1,"DNA มีน้ำตาลดีออกซีไรโบส ส่วน RNA มีน้ำตาลไรโบส"],
+["การสังเคราะห์ด้วยแสงเกิดขึ้นที่ใด?",["ไมโทคอนเดรีย","คลอโรพลาสต์","นิวเคลียส","ไรโบโซม"],1,"คลอโรพลาสต์มีคลอโรฟิลล์ที่ช่วยดูดกลืนพลังงานแสง"],
+["เม็ดเลือดแดงมีหน้าที่สำคัญอย่างไร?",["สร้างแอนติบอดี","ลำเลียงออกซิเจน","ย่อยอาหาร","สร้างฮอร์โมน"],1,"ฮีโมโกลบินในเม็ดเลือดแดงจับและลำเลียงออกซิเจน"],
+["การแบ่งเซลล์แบบไมโทซิสได้เซลล์ลูกกี่เซลล์?",["1","2","3","4"],1,"ไมโทซิสให้เซลล์ลูก 2 เซลล์ที่มีจำนวนโครโมโซมเท่าเซลล์แม่"],
+["ผู้ผลิตในระบบนิเวศโดยทั่วไปคือสิ่งมีชีวิตใด?",["พืชสีเขียว","สัตว์กินพืช","สัตว์กินเนื้อ","ผู้ย่อยสลาย"],0,"พืชสร้างอาหารเองได้ด้วยการสังเคราะห์ด้วยแสง จึงเป็นผู้ผลิต"],
+["อวัยวะใดทำหน้าที่แลกเปลี่ยนแก๊สในปอดมนุษย์?",["หลอดลม","ถุงลมปอด","กล่องเสียง","กระบังลม"],1,"ถุงลมปอดมีผนังบางและมีเส้นเลือดฝอยล้อมรอบเพื่อแลกเปลี่ยนแก๊ส"],
+["RNA มีเบสชนิดใดแทนไทมีน?",["อะดีนีน","ยูราซิล","กวานีน","ไซโทซีน"],1,"RNA ใช้ยูราซิล (U) แทนไทมีน (T) ที่พบใน DNA"],
+["ฮอร์โมนอินซูลินมีหน้าที่หลักอย่างไร?",["เพิ่มระดับน้ำตาลในเลือด","ช่วยลดระดับน้ำตาลในเลือด","เพิ่มอัตราการเต้นหัวใจ","ควบคุมการมองเห็น"],1,"อินซูลินช่วยให้เซลล์รับกลูโคสและช่วยควบคุมระดับน้ำตาลในเลือด"]
+]
+};
+
+const names={
+ physics:"⚛️ ฟิสิกส์",
+ chemistry:"🧪 เคมี",
+ biology:"🧬 ชีววิทย"
+};
+
+let currentSubject="";
+let questions=[];
+let index=0;
+let selected=null;
+let score=0;
+let answered=false;
+
+function getHistory(){
+ try{return JSON.parse(localStorage.getItem("tcasHistory")||"[]")}
+ catch(e){return []}
+}
+function saveHistory(data){
+ localStorage.setItem("tcasHistory",JSON.stringify(data.slice(-100)));
+}
+function updateDashboard(){
+ const h=getHistory();
+ document.getElementById("totalAttempts").textContent=h.length;
+ const avg=h.length?Math.round(h.reduce((s,x)=>s+x.percent,0)/h.length):0;
+ document.getElementById("averageScore").textContent=avg+"%";
+ document.getElementById("level").textContent=
+ avg>=80?"เก่งมาก":avg>=60?"กำลังพัฒนา":"เริ่มต้น";
+ if(!h.length){
+  document.getElementById("history").innerHTML='<p class="muted">ยังไม่มีประวัติการฝึก</p>';
+  return;
+ }
+ document.getElementById("history").innerHTML=
+ '<table><thead><tr><th>วิชา</th><th>คะแนน</th><th>วันที่</th></tr></thead><tbody>'+
+ h.slice().reverse().map(x=>
+ `<tr><td>${names[x.subject]}</td><td>${x.score}/10 (${x.percent}%)</td><td>${x.date}</td></tr>`
+ ).join("")+'</tbody></table>';
+}
+function showSection(id){
+ ["home","quiz","result"].forEach(x=>
+ document.getElementById(x).classList.toggle("hidden",x!==id)
+ );
+}
+function showHome(){
+ updateDashboard();
+ showSection("home");
+}
+function startQuiz(subject){
+ currentSubject=subject;
+ questions=questionBank[subject];
+ index=0;score=0;
+ showSection("quiz");
+ renderQuestion();
+}
+function renderQuestion(){
+ selected=null;answered=false;
+ const q=questions[index];
+ document.getElementById("subjectName").textContent=names[currentSubject];
+ document.getElementById("questionNumber").textContent=`ข้อ ${index+1} / 10`;
+ document.getElementById("progressBar").style.width=((index)/10*100)+"%";
+ document.getElementById("questionText").textContent=q[0];
+ document.getElementById("options").innerHTML=q[1].map((v,i)=>
+ `<button class="option" data-index="${i}" onclick="chooseOption(${i})">${"กขคง"[i]}. ${v}</button>`
+ ).join("");
+ document.getElementById("explanation").classList.add("hidden");
+ document.getElementById("feedback").textContent="";
+ document.getElementById("submitBtn").classList.remove("hidden");
+ document.getElementById("submitBtn").disabled=true;
+ document.getElementById("nextBtn").classList.add("hidden");
+}
+function chooseOption(i){
+ if(answered)return;
+ selected=i;
+ document.querySelectorAll(".option").forEach((b,j)=>
+ b.classList.toggle("selected",i===j)
+ );
+ document.getElementById("submitBtn").disabled=false;
+}
+function submitAnswer(){
+ if(selected===null||answered)return;
+ answered=true;
+ const q=questions[index];
+ const correct=selected===q[2];
+ if(correct)score++;
+ document.querySelectorAll(".option").forEach((b,j)=>{
+  if(j===q[2])b.classList.add("correct");
+  else if(j===selected)b.classList.add("wrong");
+ });
+ document.getElementById("feedback").textContent=correct?"✓ ตอบถูกต้อง":"✗ ยังไม่ถูกต้อง";
+ document.getElementById("feedback").style.color=correct?"#15966b":"#dc5353";
+ document.getElementById("explanation").innerHTML=
+ `<b>เฉลย: ${"กขคง"[q[2]]}. ${q[1][q[2]]}</b><br>${q[3]}`;
+ document.getElementById("explanation").classList.remove("hidden");
+ document.getElementById("submitBtn").classList.add("hidden");
+ document.getElementById("nextBtn").classList.remove("hidden");
+ document.getElementById("nextBtn").textContent=index===9?"ดูผลคะแนน":"ข้อต่อไป →";
+}
+function nextQuestion(){
+ if(index<9){index++;renderQuestion()}
+ else finishQuiz();
+}
+function finishQuiz(){
+ const percent=score*10;
+ const h=getHistory();
+ h.push({
+  subject:currentSubject,
+  score,percent,
+  date:new Date().toLocaleDateString("th-TH")
+ });
+ saveHistory(h);
+ document.getElementById("finalScore").textContent=score+"/10";
+ document.getElementById("resultMessage").textContent=
+ percent>=80?"ยอดเยี่ยม! ทำได้ดีมาก":percent>=60?"ทำได้ดี พัฒนาต่อได้อีก":"ลองทบทวนเนื้อหาแล้วฝึกอีกครั้ง";
+ document.getElementById("resultDetail").textContent=
+ `ตอบถูก ${score} ข้อ จาก 10 ข้อ คิดเป็น ${percent}%`;
+ showSection("result");
+}
+updateDashboard();
+</script>
+</body>
+</html>
