@@ -43,10 +43,10 @@ $("startPractice").onclick=startPractice;$("pSubmit").onclick=submitP;$("pNext")
 async function loadExams(){
  let r=await db.from("certification_exams").select("id,title,description,duration_minutes,question_count,passing_score,subjects(name)").eq("status","published").order("created_at",{ascending:false});
  if(r.error){$("examList").textContent=r.error.message;return}
- let html=r.data.length?r.data.map(e=>'<div class="card"><h3>'+esc(e.title)+'</h3><p>'+esc(e.subjects?.name||"")+' · '+e.duration_minutes+' นาที · '+e.question_count+' ข้อ · ผ่าน '+e.passing_score+'%</p><p class="muted">'+esc(e.description||"")+'</p><button onclick="startExam(\\''+e.id+'\\')">เริ่มสอบ</button></div>').join(""):"ยังไม่มีรายการสอบที่เผยแพร่";
+ let html=r.data.length?r.data.map(e=>'<div class="card"><h3>'+esc(e.title)+'</h3><p>'+esc(e.subjects?.name||"")+' · '+e.duration_minutes+' นาที · '+e.question_count+' ข้อ · ผ่าน '+e.passing_score+'%</p><p class="muted">'+esc(e.description||"")+'</p><button onclick="startExam(&quot;'+e.id+'&quot;)">เริ่มสอบ</button></div>').join(""):"ยังไม่มีรายการสอบที่เผยแพร่";
  if(user){
   let active=await db.from("certification_exam_attempts").select("id,expires_at,certification_exams(title)").eq("user_id",user.id).eq("status","in_progress").gt("expires_at",new Date().toISOString()).limit(5);
-  if(active.data?.length) html=active.data.map(a=>'<div class="card"><b>มีการสอบที่ยังทำไม่เสร็จ: '+esc(a.certification_exams?.title||"รายการสอบ")+'</b><p class="muted">เวลาสอบยังเหลืออยู่</p><button onclick="resumeExam(\\''+a.id+'\\')">ทำข้อสอบต่อ</button></div>').join("")+html;
+  if(active.data?.length) html=active.data.map(a=>'<div class="card"><b>มีการสอบที่ยังทำไม่เสร็จ: '+esc(a.certification_exams?.title||"รายการสอบ")+'</b><p class="muted">เวลาสอบยังเหลืออยู่</p><button onclick="resumeExam(&quot;'+a.id+'&quot;)">ทำข้อสอบต่อ</button></div>').join("")+html;
  }
  $("examList").innerHTML=html;
 }
