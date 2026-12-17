@@ -592,14 +592,24 @@ async function signUp(){
   return;
  }
 
- const {error}=await client.auth.signUp({email,password});
+ const {data,error}=await client.auth.signUp({
+  email,
+  password,
+  options:{emailRedirectTo:window.location.origin}
+ });
 
  if(error){
   setMessage("authMessage",error.message,"error");
   return;
  }
 
- setMessage("authMessage","สมัครสมาชิกแล้ว หากระบบส่งอีเมลยืนยัน กรุณายืนยันก่อนเข้าสู่ระบบ","success");
+ if(data.session&&data.user){
+  currentUser=data.user;
+  await onUserChanged(currentUser);
+  setMessage("authMessage","สมัครสมาชิกและเข้าสู่ระบบสำเร็จ","success");
+ }else{
+  setMessage("authMessage","สมัครสมาชิกแล้ว กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ","success");
+ }
 }
 
 async function signIn(){
