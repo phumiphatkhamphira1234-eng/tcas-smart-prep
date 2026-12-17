@@ -20,11 +20,11 @@
 <section id="page-review" class="hidden"><div class="card"><h2>ทบทวนข้อที่ถึงกำหนด</h2><button id="loadDue">โหลดรายการ</button><div id="dueList"></div></div><div id="rRunner" class="card hidden"><h3 id="rQuestion"></h3><div id="rOptions"></div><div id="rExplain" class="notice hidden"></div><button id="rSubmit" disabled>ตรวจคำตอบ</button><button id="rNext" class="secondary hidden">กลับรายการ</button></div></section>
 <section id="page-certificates" class="hidden"><div class="card"><h2>ใบประกาศของฉัน</h2><div id="certificateList">กำลังโหลด…</div></div></section>
 <section id="page-verify" class="hidden"><div class="card"><h2>ตรวจสอบใบประกาศ</h2><label class="field">รหัสใบประกาศ<input id="verifyCode"></label><button id="verifyBtn">ตรวจสอบ</button><div id="verifyResult"></div></div></section>
-<section id="page-admin" class="hidden"><div class="card"><h2>จัดการข้อสอบ</h2><h3>การแจ้งเตือนผู้ดูแล</h3><div id="staffNotificationsAdmin">กำลังโหลด…</div><p class="muted">ต้องกำหนด app_metadata.role = admin ให้บัญชีผู้ดูแลใน Supabase Auth ก่อน ระบบตรวจสิทธิ์ที่ฐานข้อมูลทุกครั้ง</p>
+<section id="page-admin" class="hidden"><div class="card"><h2>จัดการข้อสอบ</h2><h3>การแจ้งเตือนผู้ดูแล</h3><div id="staffNotificationsAdmin">กำลังโหลด…</div><div id="staffMessageComposerAdmin" class="card hidden"><h3>ส่งเรื่องถึง Owner</h3><label class="field">หัวข้อ<input id="ownerMsgSubjectAdmin" maxlength="160"></label><label class="field">รายละเอียด<textarea id="ownerMsgBodyAdmin" maxlength="5000"></textarea></label><button id="ownerMsgSendAdmin" onclick="sendOwnerMessage('ownerMsgSubjectAdmin','ownerMsgBodyAdmin','ownerMsgResultAdmin','staffSentMessagesAdmin')">ส่งเรื่องถึง Owner</button><div id="ownerMsgResultAdmin"></div><h4>ประวัติข้อความและคำตอบ</h4><div id="staffSentMessagesAdmin">กำลังโหลด…</div></div><p class="muted">ต้องกำหนด app_metadata.role = admin ให้บัญชีผู้ดูแลใน Supabase Auth ก่อน ระบบตรวจสิทธิ์ที่ฐานข้อมูลทุกครั้ง</p>
 <h3>สร้างรายการสอบ</h3><div class="grid"><label class="field">วิชา<select id="aSubject"></select></label><label class="field">ชื่อสอบ<input id="aTitle"></label><label class="field">เวลา (นาที)<input id="aDuration" type="number" value="90" readonly></label><label class="field">จำนวนข้อ<input id="aCount" type="number" min="30" max="30" value="30" readonly></label><label class="field">เกณฑ์ผ่าน (%)<input id="aPass" type="number" value="70" readonly></label><label class="field">ระดับ<select id="aDifficulty"><option value="">ทุกระดับ</option><option value="easy">ง่าย</option><option value="medium">ปานกลาง</option><option value="hard">ยาก</option></select></label></div><label class="field">รายละเอียด<textarea id="aDescription"></textarea></label><label class="field">ผู้ออกใบประกาศ<input id="aIssuer" value="Smart SciPrep"></label><button id="aCreate">สร้างรายการสอบ</button><div id="aExamMsg"></div>
 <hr><h3>เพิ่มข้อสอบและเฉลย</h3><label class="field">รายการสอบ<select id="aExamSelect"></select></label><label class="field">โจทย์<textarea id="aQuestion"></textarea></label><div class="grid"><label class="field">หัวข้อ<input id="aTopic"></label><label class="field">ระดับ<select id="aQDifficulty"><option value="easy">ง่าย</option><option value="medium" selected>ปานกลาง</option><option value="hard">ยาก</option></select></label></div><label class="field">ตัวเลือก (หนึ่งบรรทัดต่อหนึ่งตัวเลือก)<textarea id="aOptions"></textarea></label><label class="field">ลำดับตัวเลือกที่ถูก (เริ่ม 1)<input id="aCorrect" type="number" value="1"></label><label class="field">คำอธิบายเฉลย<textarea id="aExplanation"></textarea></label><button id="aAddQuestion">บันทึกข้อสอบ</button><button id="aPublish" class="secondary">เผยแพร่รายการสอบ</button><div id="aQuestionMsg"></div>
 </div></section>
-<section id="page-staff" class="hidden"><div class="card"><h2>จัดการ Owner / Super Admin / Admin</h2><p class="muted">หน้านี้จำกัดเฉพาะ Owner และ Super Admin การเพิ่มหรือลบ Super Admin ต้องผ่านมติเสียงข้างมากของผู้มีสิทธิ์ลงคะแนน ส่วนการจัดการ Admin จะบันทึกประวัติทุกครั้ง</p><div id="staffMsg" class="notice hidden"></div>
+<section id="page-staff" class="hidden"><div class="card"><h2>จัดการ Owner / Super Admin / Admin</h2><p class="muted">หน้านี้จำกัดเฉพาะ Owner และ Super Admin การเพิ่มหรือลบ Super Admin ต้องผ่านมติเสียงข้างมากของผู้มีสิทธิ์ลงคะแนน ส่วนการจัดการ Admin จะบันทึกประวัติทุกครั้ง</p><div id="staffMsg" class="notice hidden"></div><div id="ownerInboxSection" class="hidden"><hr><h3>กล่องข้อความถึง Owner</h3><div id="ownerInbox">กำลังโหลด…</div></div><div id="staffSendOwnerSection" class="hidden"><hr><h3>ส่งเรื่องถึง Owner</h3><label class="field">หัวข้อ<input id="ownerMsgSubjectStaff" maxlength="160"></label><label class="field">รายละเอียด<textarea id="ownerMsgBodyStaff" maxlength="5000"></textarea></label><button id="ownerMsgSendStaff" onclick="sendOwnerMessage('ownerMsgSubjectStaff','ownerMsgBodyStaff','ownerMsgResultStaff','staffSentMessagesStaff')">ส่งเรื่องถึง Owner</button><div id="ownerMsgResultStaff"></div><h4>ประวัติข้อความและคำตอบ</h4><div id="staffSentMessagesStaff">กำลังโหลด…</div></div>
 <h3>บัญชีในระบบ</h3><div id="staffAccountList">กำลังโหลด…</div>
 <hr><h3>จัดการ Admin</h3><label class="field">เลือกบัญชี<select id="staffTarget"></select></label><label class="field">เหตุผล<textarea id="staffReason" placeholder="ระบุเหตุผลในการดำเนินการ"></textarea></label><label class="field">สิทธิ์ Admin (JSON)<textarea id="staffPermissions">{"manage_exams":true,"manage_questions":true}</textarea></label><p class="muted">คีย์ที่ระบบใช้ตอนนี้: manage_exams และ manage_questions หากไม่เปิดเป็น true ระบบจะไม่อนุญาตให้ Admin ใช้ฟังก์ชันส่วนนั้น</p><div class="grid"><button id="staffAddAdmin">เพิ่ม / แต่งตั้ง Admin</button><button id="staffPermissionsBtn" class="secondary">บันทึกสิทธิ์</button><button id="staffSuspendAdmin" class="secondary">ระงับ Admin</button><button id="staffReactivateAdmin" class="secondary">เปิดใช้งาน Admin</button><button id="staffRemoveAdmin" class="secondary">ถอด Admin</button></div>
 <hr><h3>เสนอเพิ่มหรือลบ Super Admin</h3><label class="field">การดำเนินการ<select id="staffSAAction"><option value="add_super_admin">เสนอแต่งตั้ง Super Admin</option><option value="remove_super_admin">เสนอถอด Super Admin</option></select></label><button id="staffRequestSA">ส่งคำขอเพื่อเปิดลงมติ</button>
@@ -82,7 +82,7 @@ async function loadDue(){if(!user){$("dueList").textContent="กรุณาเ�
 $("loadDue").onclick=loadDue;
 async function startReview(id){let q=await db.from("questions").select("id,subject_id").eq("id",id).single();if(q.error)return;let a=await db.rpc("create_attempt",{p_subject_id:q.data.subject_id,p_question_ids:[id]});if(a.error){$("dueList").textContent=a.error.message;return}rAttempt=a.data;let rows=await db.from("attempt_questions").select("questions!inner(id,question_text,question_options(id,option_text,option_order))").eq("attempt_id",rAttempt);if(rows.error)return;rQ=rows.data[0].questions;$("rQuestion").textContent=rQ.question_text;$("rOptions").innerHTML=rQ.question_options.sort((a,b)=>a.option_order-b.option_order).map((o,i)=>'<button class="option" data-id="'+o.id+'">'+("กขคงจฉชซ"[i]||i+1)+". "+esc(o.option_text)+'</button>').join("");$("rOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{rChoice=b.dataset.id;$("rOptions").querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b));$("rSubmit").disabled=false});$("rRunner").classList.remove("hidden");$("rExplain").classList.add("hidden");$("rSubmit").disabled=true;$("rNext").classList.add("hidden")}
 $("rSubmit").onclick=async()=>{let r=await db.rpc("submit_answer",{p_attempt_id:rAttempt,p_question_id:rQ.id,p_option_id:rChoice});if(r.error){notice("rExplain",r.error.message,"error");return}let x=Array.isArray(r.data)?r.data[0]:r.data;notice("rExplain",(x.is_correct?"ตอบถูกต้อง\\n":"ยังไม่ถูกต้อง\\n")+(x.explanation||""));$("rSubmit").disabled=true;$("rNext").classList.remove("hidden");await db.rpc("finish_attempt",{p_attempt_id:rAttempt})};$("rNext").onclick=()=>{$("rRunner").classList.add("hidden");loadDue()};
-async function loadAdmin(){if(!user||staffRole?.status!=="active"||!["owner","super_admin","admin"].includes(staffRole?.role))return;loadStaffNotificationsAdmin();let r=await db.from("certification_exams").select("id,title,subject_id,status").order("created_at",{ascending:false});aExams=r.data||[];$("aExamSelect").innerHTML=aExams.map(x=>'<option value="'+x.id+'">'+esc(x.title)+" ("+x.status+")</option>").join("")}
+async function loadAdmin(){if(!user||staffRole?.status!=="active"||!["owner","super_admin","admin"].includes(staffRole?.role))return;loadStaffNotificationsAdmin();$("staffMessageComposerAdmin").classList.toggle("hidden",!["admin","super_admin"].includes(staffRole?.role));if(["admin","super_admin"].includes(staffRole?.role))loadMySentMessages("staffSentMessagesAdmin");let r=await db.from("certification_exams").select("id,title,subject_id,status").order("created_at",{ascending:false});aExams=r.data||[];$("aExamSelect").innerHTML=aExams.map(x=>'<option value="'+x.id+'">'+esc(x.title)+" ("+x.status+")</option>").join("")}
 $("aCreate").onclick=async()=>{let r=await db.rpc("admin_create_certification_exam",{p_subject_id:$("aSubject").value,p_title:$("aTitle").value,p_description:$("aDescription").value,p_duration_minutes:+$("aDuration").value,p_question_count:+$("aCount").value,p_passing_score:+$("aPass").value,p_difficulty:$("aDifficulty").value||null,p_issuer_name:$("aIssuer").value});notice("aExamMsg",r.error?.message||"สร้างรายการสอบแล้ว: "+r.data,r.error?"error":"success");if(!r.error){await loadAdmin();$("aExamSelect").value=r.data}};
 $("aAddQuestion").onclick=async()=>{let exam=aExams.find(x=>x.id===$("aExamSelect").value);if(!exam){notice("aQuestionMsg","เลือกการสอบก่อน","error");return}let opts=$("aOptions").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);let r=await db.rpc("admin_create_question",{p_subject_id:exam.subject_id,p_question_text:$("aQuestion").value,p_topic:$("aTopic").value,p_difficulty:$("aQDifficulty").value,p_options:opts,p_correct_option_order:+$("aCorrect").value,p_explanation:$("aExplanation").value});notice("aQuestionMsg",r.error?.message||"เพิ่มข้อสอบแล้ว: "+r.data,r.error?"error":"success")};
 $("aPublish").onclick=async()=>{let r=await db.rpc("admin_publish_certification_exam",{p_exam_id:$("aExamSelect").value});notice("aQuestionMsg",r.error?.message||"เผยแพร่รายการสอบแล้ว",r.error?"error":"success");if(!r.error){loadAdmin();loadExams()}};
@@ -90,6 +90,10 @@ $("aPublish").onclick=async()=>{let r=await db.rpc("admin_publish_certification_
 async function loadStaffConsole(){
  if(!user||staffRole?.status!=="active"||!["owner","super_admin"].includes(staffRole?.role))return;
  notice("staffMsg","");
+ $("ownerInboxSection").classList.toggle("hidden",staffRole?.role!=="owner");
+ $("staffSendOwnerSection").classList.toggle("hidden",staffRole?.role!=="super_admin");
+ if(staffRole?.role==="owner")loadOwnerInbox();
+ if(staffRole?.role==="super_admin")loadMySentMessages("staffSentMessagesStaff");
  const [accounts,requests,notes,audit]=await Promise.all([
   db.rpc("staff_list_accounts"),db.rpc("staff_get_role_requests"),db.rpc("staff_get_my_notifications"),db.rpc("staff_get_audit_log")
  ]);
@@ -119,6 +123,41 @@ async function loadStaffNotificationsAdmin(){
 async function readAdminNotice(id){
  const r=await db.rpc("staff_mark_notification_read",{p_notification_id:id});
  if(r.error){$("staffNotificationsAdmin").textContent=r.error.message;return}await loadStaffNotificationsAdmin();
+}
+
+async function loadOwnerInbox(){
+ const el=$("ownerInbox");if(!el)return;
+ const r=await db.rpc("staff_get_owner_messages");
+ if(r.error){el.textContent=r.error.message;return}
+ const rows=r.data||[];
+ el.innerHTML=rows.length?rows.map(m=>'<div class="card"><div class="row"><b>'+esc(m.subject)+'</b><span class="badge">'+esc(m.sender_role||"staff")+' · '+(m.status==="pending"?"รอตอบกลับ":"ตอบแล้ว")+'</span></div><p>จาก: '+esc(m.sender_name)+'</p><p style="white-space:pre-wrap">'+esc(m.message)+'</p><small>'+new Date(m.created_at).toLocaleString("th-TH")+'</small>'+(m.status==="pending"?'<label class="field">คำตอบจาก Owner<textarea id="ownerReply'+m.id+'" maxlength="5000"></textarea></label><button onclick="replyOwnerMessage('+m.id+')">ส่งคำตอบ</button>':'<div class="notice success"><b>คำตอบของ Owner</b><p style="white-space:pre-wrap">'+esc(m.reply||"")+'</p><small>'+new Date(m.replied_at).toLocaleString("th-TH")+'</small></div>')+'</div>').join(""):"ยังไม่มีข้อความถึง Owner";
+}
+async function loadMySentMessages(containerId){
+ const el=$(containerId);if(!el)return;
+ const r=await db.rpc("staff_get_my_sent_messages");
+ if(r.error){el.textContent=r.error.message;return}
+ const rows=r.data||[];
+ el.innerHTML=rows.length?rows.map(m=>'<div class="notice '+(m.status==="replied"?"success":"")+'"><b>'+esc(m.subject)+'</b><p style="white-space:pre-wrap">'+esc(m.message)+'</p><small>'+new Date(m.created_at).toLocaleString("th-TH")+'</small><p>สถานะ: '+(m.status==="replied"?"Owner ตอบกลับแล้ว":"รอ Owner ตอบกลับ")+'</p>'+(m.reply?'<hr><b>คำตอบจาก Owner</b><p style="white-space:pre-wrap">'+esc(m.reply)+'</p><small>'+new Date(m.replied_at).toLocaleString("th-TH")+'</small>':"")+'</div>').join(""):"ยังไม่มีประวัติการส่งข้อความ";
+}
+async function sendOwnerMessage(subjectId,bodyId,resultId,listId){
+ const subject=$(subjectId).value.trim(),message=$(bodyId).value.trim();
+ const result=$(resultId);
+ if(subject.length<3||message.length<5){result.textContent="กรุณากรอกหัวข้ออย่างน้อย 3 ตัวอักษรและรายละเอียดอย่างน้อย 5 ตัวอักษร";return}
+ const btn=subjectId.endsWith("Admin")?$("ownerMsgSendAdmin"):$("ownerMsgSendStaff");
+ btn.disabled=true;result.textContent="กำลังส่งข้อความ…";
+ const r=await db.rpc("staff_send_owner_message",{p_subject:subject,p_message:message});
+ btn.disabled=false;
+ if(r.error){result.textContent=r.error.message;return}
+ result.textContent="ส่งเรื่องถึง Owner แล้ว";
+ $(subjectId).value="";$(bodyId).value="";
+ await loadMySentMessages(listId);
+}
+async function replyOwnerMessage(id){
+ const field=$("ownerReply"+id);if(!field)return;
+ const reply=field.value.trim();if(reply.length<2){field.focus();return}
+ const r=await db.rpc("staff_reply_owner_message",{p_message_id:id,p_reply:reply});
+ if(r.error){alert(r.error.message);return}
+ await loadOwnerInbox();
 }
 async function staffAdminAction(action){
  const target=$("staffTarget").value;if(!target){notice("staffMsg","เลือกบัญชีก่อน","error");return}
