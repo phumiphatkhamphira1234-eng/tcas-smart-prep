@@ -347,13 +347,25 @@ let currentDifficulty="all";
 let currentUser=null;
 let supabaseClient=null;
 
+function historyStorageKey(){
+ // Keep each signed-in account's local cache separate. The durable source of truth is Supabase.
+ return currentUser?.id ? "tcasHistory:user:"+currentUser.id : "tcasHistory:guest";
+}
+
 function getHistory(){
- try{return JSON.parse(localStorage.getItem("tcasHistory")||"[]")}
- catch(e){return []}
+ try{
+  const value=localStorage.getItem(historyStorageKey());
+  const parsed=value?JSON.parse(value):[];
+  return Array.isArray(parsed)?parsed:[];
+ }catch(e){return []}
 }
 
 function saveHistory(data){
- localStorage.setItem("tcasHistory",JSON.stringify(data.slice(-500)));
+ try{
+  localStorage.setItem(historyStorageKey(),JSON.stringify(data.slice(-500)));
+ }catch(e){
+  console.warn("Local history cache unavailable:",e.message);
+ }
 }
 
 function updateDashboard(){
