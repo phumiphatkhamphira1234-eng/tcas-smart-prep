@@ -7,6 +7,14 @@
 - Supabase migrations are in supabase/migrations/. They are additive and preserve existing user/profile/subject data.
 - The public repository must contain only the Supabase publishable key. Never commit a service-role or secret key.
 
+## Account and history persistence
+
+- Public users can create an account with an email address and password through Supabase Auth, then sign in again with the same account.
+- Supabase Auth owns the identity and persistent session; the account UUID, not a browser-supplied email string, owns each profile, practice session, exam attempt, and certificate.
+- Practice history is saved to Supabase for signed-in users and loaded back for the same account. Browser cache keys are separated by account UUID so one person using a shared device does not see another account's cached history.
+- The practice dashboard currently displays the latest 90 days of practice history, matching the configured three-month history window. Certification attempt and certificate history are stored separately in database tables.
+- Do not delete or recreate Auth users to "reset" history; doing so can break the link between identity and existing records.
+
 ## Deploy
 
 This is a static HTML application. Deploy the repository root with a static hosting provider such as Vercel. No build command is required; set the output directory to the repository root. Ensure index.html and learning.html are served from the same origin so the Supabase session is shared.
