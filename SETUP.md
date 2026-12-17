@@ -1,4 +1,4 @@
-# TCAS SMART PREP — Setup
+# Smart SciPrep — Setup
 
 ## Current implementation
 
