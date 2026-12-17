@@ -39,3 +39,19 @@ After admin access is assigned:
 - Enable Supabase Auth leaked-password protection in the project Auth security settings.
 - Test signup, email confirmation, practice, exam timeout, certificate issuance, QR verification, and RLS with separate learner accounts.
 - Configure the hosting domain in Supabase Auth redirect URL settings.
+
+
+## Transactional email delivery
+
+The Supabase Edge Function `email-worker` is deployed with JWT verification enabled. It accepts only the project's service-role bearer token, claims up to 10 queued messages per run, sends them through Resend, and records success/failure through the restricted database RPCs.
+
+Before enabling delivery, add these values under Supabase Dashboard → Edge Functions → Secrets:
+
+- `RESEND_API_KEY`: a Resend API key with sending permission.
+- `EMAIL_FROM`: initially `onboarding@resend.dev` for a restricted test sender.
+
+Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. Never expose the service-role key or Resend API key in browser code or commit them to GitHub.
+
+**Testing limitation:** Resend's shared `onboarding@resend.dev` sender is for testing and is restricted to the email address associated with the Resend account. To send notifications to other users, verify a domain you control in Resend and set `EMAIL_FROM` to an address on that verified domain.
+
+The worker is deployed but is not scheduled yet. Do not treat email delivery as active until the Resend secret is configured and a controlled end-to-end test succeeds. The email outbox is currently empty.
