@@ -41,17 +41,16 @@ After admin access is assigned:
 - Configure the hosting domain in Supabase Auth redirect URL settings.
 
 
-## Transactional email delivery
+## Staff communication
 
-The Supabase Edge Function `email-worker` is deployed with JWT verification enabled. It accepts only the project's service-role bearer token, claims up to 10 queued messages per run, sends them through Resend, and records success/failure through the restricted database RPCs.
+- Admin and Super Admin can send a message directly to the single active Owner from the Admin / staff console.
+- Owner reads incoming messages in the Owner inbox and replies manually in the app.
+- The sender can see the reply and their message history.
+- Messages are stored in the private `private.staff_messages` table. Client roles have no direct table grants; access is through authenticated RPCs that enforce role and ownership checks.
+- Staff audit notifications are routed to the Owner and the affected account. They are not queued for automatic email delivery.
 
-Before enabling delivery, add these values under Supabase Dashboard → Edge Functions → Secrets:
+## Transactional email worker (dormant)
 
-- `RESEND_API_KEY`: a Resend API key with sending permission.
-- `EMAIL_FROM`: initially `onboarding@resend.dev` for a restricted test sender.
+The Supabase Edge Function `email-worker` remains deployed with JWT verification enabled, but it is not part of the current staff communication workflow. No Resend API key or sender configuration is present, and no schedule is configured. Do not treat email delivery as active.
 
-Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. Never expose the service-role key or Resend API key in browser code or commit them to GitHub.
-
-**Testing limitation:** Resend's shared `onboarding@resend.dev` sender is for testing and is restricted to the email address associated with the Resend account. To send notifications to other users, verify a domain you control in Resend and set `EMAIL_FROM` to an address on that verified domain.
-
-The worker is deployed but is not scheduled yet. Do not treat email delivery as active until the Resend secret is configured and a controlled end-to-end test succeeds. The email outbox is currently empty.
+If email delivery is intentionally reintroduced later, configure the provider secrets and sender verification first, then run a controlled end-to-end test. Never expose the service-role key or provider API key in browser code or commit them to GitHub.
