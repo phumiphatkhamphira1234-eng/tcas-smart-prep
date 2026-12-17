@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TCAS SMART PREP | AI Exam Coach</title>
+<title>Smart SciPrep | AI Exam Coach</title>
 <style>
 :root {
   --bg:#f4f7fc; --card:#fff; --text:#17243a;
@@ -110,7 +110,8 @@ td,th{padding:12px;border-bottom:1px solid var(--line);text-align:left}
 <header>
   <div class="container">
     <nav>
-      <div class="logo">🎓 TCAS SMART PREP</div>
+      <div class="logo">🎓 Smart SciPrep</div>
+      <a href="learning.html" style="display:inline-block;padding:10px 14px;border-radius:10px;background:white;color:#3452ce;text-decoration:none;font-weight:700">Practice + Certification</a>
       <button class="light" onclick="showHome()">หน้าหลัก</button>
     </nav>
     <div class="hero">
@@ -287,7 +288,7 @@ td,th{padding:12px;border-bottom:1px solid var(--line);text-align:left}
 
 </main>
 
-<footer>TCAS SMART PREP © 2026 | Learn • Practice • Improve</footer>
+<footer>Smart SciPrep © 2026 | Learn • Practice • Improve</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -346,13 +347,25 @@ let currentDifficulty="all";
 let currentUser=null;
 let supabaseClient=null;
 
+function historyStorageKey(){
+ // Keep each signed-in account's local cache separate. The durable source of truth is Supabase.
+ return currentUser?.id ? "tcasHistory:user:"+currentUser.id : "tcasHistory:guest";
+}
+
 function getHistory(){
- try{return JSON.parse(localStorage.getItem("tcasHistory")||"[]")}
- catch(e){return []}
+ try{
+  const value=localStorage.getItem(historyStorageKey());
+  const parsed=value?JSON.parse(value):[];
+  return Array.isArray(parsed)?parsed:[];
+ }catch(e){return []}
 }
 
 function saveHistory(data){
- localStorage.setItem("tcasHistory",JSON.stringify(data.slice(-500)));
+ try{
+  localStorage.setItem(historyStorageKey(),JSON.stringify(data.slice(-500)));
+ }catch(e){
+  console.warn("Local history cache unavailable:",e.message);
+ }
 }
 
 function updateDashboard(){
@@ -579,14 +592,24 @@ async function signUp(){
   return;
  }
 
- const {error}=await client.auth.signUp({email,password});
+ const {data,error}=await client.auth.signUp({
+  email,
+  password,
+  options:{emailRedirectTo:window.location.origin}
+ });
 
  if(error){
   setMessage("authMessage",error.message,"error");
   return;
  }
 
- setMessage("authMessage","สมัครสมาชิกแล้ว หากระบบส่งอีเมลยืนยัน กรุณายืนยันก่อนเข้าสู่ระบบ","success");
+ if(data.session&&data.user){
+  currentUser=data.user;
+  await onUserChanged(currentUser);
+  setMessage("authMessage","สมัครสมาชิกและเข้าสู่ระบบสำเร็จ","success");
+ }else{
+  setMessage("authMessage","สมัครสมาชิกแล้ว กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ","success");
+ }
 }
 
 async function signIn(){
