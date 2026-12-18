@@ -785,7 +785,7 @@ async function loadCloudHistory(){
  if(!client){
   setMessage("authMessage","ไม่สามารถโหลด Supabase ได้ กรุณาตรวจสอบอินเทอร์เน็ต","error");
   return;
- }
+ } 
 
  const {data:{session}}=await client.auth.getSession();
  await onUserChanged(session?.user||null);
