@@ -202,7 +202,7 @@ async function login(){
   const e=$('#em').value.trim().toLowerCase(), p=$('#pw').value;
   const {data,error}=await sb.auth.signInWithPassword({email:e,password:p});
   if(error){
-    if(/not confirmed/i.test(error.message)){pendingEmail=e;return go('otp')}
+    if(/not confirmed/i.test(error.message))return setMsg('บัญชียังไม่เปิดใช้งาน ตรวจว่าปิด Confirm email ใน Supabase แล้ว');
     return setMsg('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
   }
   await afterLogin(data.user);
@@ -212,12 +212,15 @@ async function signup(){
   const e=$('#em').value.trim().toLowerCase(), p=$('#pw').value;
   if(!/^\S+@\S+\.\S+$/.test(e))return setMsg('รูปแบบอีเมลไม่ถูกต้อง');
   if(p.length<6)return setMsg('รหัสผ่านอย่างน้อย 6 ตัว');
-  const {error}=await sb.auth.signUp({email:e,password:p});
+  const {data,error}=await sb.auth.signUp({email:e,password:p});
   if(error){
     if(/already/i.test(error.message))return setMsg('อีเมลนี้ถูกใช้แล้ว');
     return setMsg(error.message);
   }
-  pendingEmail=e; go('otp');
+  if(data&&data.session)return afterLogin(data.user);
+  const r=await sb.auth.signInWithPassword({email:e,password:p});
+  if(r.error)return setMsg('สมัครแล้ว แต่เข้าไม่ได้ ตรวจว่าปิด Confirm email ใน Supabase แล้ว');
+  await afterLogin(r.data.user);
 }
 
 // ---------- ยืนยัน OTP ----------
