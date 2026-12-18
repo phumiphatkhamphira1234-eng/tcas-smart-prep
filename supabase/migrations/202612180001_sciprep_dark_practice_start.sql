@@ -7,6 +7,7 @@ as $$
 declare
   v_uid uuid := auth.uid();
   v_subject_id uuid;
+  v_db_subject_code text;
   v_session_no integer;
   v_attempt_id uuid;
   v_ids uuid[];
@@ -14,7 +15,8 @@ declare
 begin
   if v_uid is null then raise exception 'กรุณาเข้าสู่ระบบก่อนเริ่มฝึก'; end if;
   if p_subject_code not in ('phy','chem','bio') then raise exception 'รหัสวิชาไม่ถูกต้อง'; end if;
-  select id into v_subject_id from public.subjects where code = p_subject_code;
+  v_db_subject_code := case p_subject_code when 'phy' then 'physics' when 'chem' then 'chemistry' when 'bio' then 'biology' end;
+  select id into v_subject_id from public.subjects where code = v_db_subject_code;
   if v_subject_id is null then raise exception 'ไม่พบรายวิชานี้'; end if;
   select count(*) + 1 into v_session_no from public.attempts where user_id = v_uid and subject_id = v_subject_id;
   with candidates as (
@@ -30,7 +32,9 @@ begin
   )
   select array_agg(id order by rn), count(*) filter(where recently_used)
   into v_ids,v_reused from candidates where rn<=30;
-  if coalesce(cardinality(v_ids),0)=0 then raise exception 'ยังไม่มีข้อสอบที่เผยแพร่ในวิชานี้'; end if;
+  if coalesce(cardinality(v_ids),0)<30 then
+    raise exception 'คลังข้อสอบวิชานี้มีเพียง % ข้อที่เผยแพร่ ต้องมีอย่างน้อย 30 ข้อ', coalesce(cardinality(v_ids),0);
+  end if;
   v_attempt_id:=public.create_attempt(v_subject_id,v_ids);
   insert into public.question_usage(user_id,question_key,subject,last_session)
   select v_uid,unnest(v_ids)::text,p_subject_code,v_session_no
